@@ -1,0 +1,53 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model LiveMeter {
+  meterId       String   @id
+  kwhConsumedAc Float
+  voltage       Float
+  lastTimestamp DateTime
+  updatedAt     DateTime @updatedAt
+
+  @@map("live_meters")
+}
+
+model LiveVehicle {
+  vehicleId      String   @id
+  soc            Float
+  kwhDeliveredDc Float
+  batteryTemp    Float
+  lastTimestamp  DateTime
+  updatedAt      DateTime @updatedAt
+
+  @@map("live_vehicles")
+}
+
+model MeterTelemetry {
+  id            BigInt   @id @default(autoincrement())
+  meterId       String
+  kwhConsumedAc Float
+  voltage       Float
+  timestamp     DateTime
+
+  @@index([meterId, timestamp(sort: Desc)])
+  @@map("meter_telemetry")
+}
+
+model VehicleTelemetry {
+  id             BigInt   @id @default(autoincrement())
+  vehicleId      String
+  soc            Float
+  kwhDeliveredDc Float
+  batteryTemp    Float
+  timestamp      DateTime
+
+  @@index([vehicleId, timestamp(sort: Desc)])
+  @@map("vehicle_telemetry")
+}

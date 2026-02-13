@@ -1,0 +1,33 @@
+version: '3.9'
+
+services:
+  api:
+    build: .
+    container_name: energy-api
+    depends_on:
+      - postgres
+    ports:
+      - '3000:3000'
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/energy
+      NODE_ENV: development
+    volumes:
+      - .:/app # 🔥 mount entire project
+      - /app/node_modules
+    restart: always
+    command: ['pnpm', 'run', 'start:dev']
+
+  postgres:
+    image: postgres:14-alpine
+    shm_size: 128mb
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: energy
+    ports:
+      - '5431:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

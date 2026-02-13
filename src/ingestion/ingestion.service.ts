@@ -1,22 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { MeterDto } from './dto/meter.dto';
+import { VehicleDto } from './dto/vehicle.dto';
 
 @Injectable()
 export class IngestionService {
   constructor(private prisma: PrismaService) {}
 
-  async handleIngestion(payload: any) {
+  async handleIngestion(payload: MeterDto | VehicleDto) {
     if (payload.meterId) {
-      return this.handleMeter(payload);
+      return this.handleMeter(payload as MeterDto);
     }
 
     if (payload.vehicleId) {
-      return this.handleVehicle(payload);
+      return this.handleVehicle(payload as VehicleDto);
     }
   }
 
   // 🔥 METER INGESTION
-  private async handleMeter(data: any) {
+  async handleMeter(data: MeterDto) {
     const timestamp = new Date(data.timestamp);
 
     await this.prisma.$transaction([
@@ -51,7 +53,7 @@ export class IngestionService {
   }
 
   // 🔥 VEHICLE INGESTION
-  private async handleVehicle(data: any) {
+  async handleVehicle(data: VehicleDto) {
     const timestamp = new Date(data.timestamp);
 
     await this.prisma.$transaction([

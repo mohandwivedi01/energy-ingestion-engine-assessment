@@ -37,6 +37,7 @@ model MeterTelemetry {
   timestamp     DateTime
 
   @@index([meterId, timestamp(sort: Desc)])
+  @@index([timestamp])
   @@map("meter_telemetry")
 }
 
@@ -49,5 +50,6 @@ model VehicleTelemetry {
   timestamp      DateTime
 
   @@index([vehicleId, timestamp(sort: Desc)])
+  @@index([timestamp])
   @@map("vehicle_telemetry")
 }
